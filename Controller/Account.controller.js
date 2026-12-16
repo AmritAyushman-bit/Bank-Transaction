@@ -19,6 +19,7 @@ const Account = async (req, res) => {
 
         const AccountCreate = await AccountModel.create({
             holder: user._id,
+            status: "Active",
             branchName: "Bhubaneswar",
             accountNumber: "ACC" + Date.now()
         });
