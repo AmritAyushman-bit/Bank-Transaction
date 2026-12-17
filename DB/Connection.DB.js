@@ -10,7 +10,6 @@ const Connection=()=>{
     } catch (error) {
         console.log("Connection Failed");
         process.exit(1);
-        
     }
 }
 

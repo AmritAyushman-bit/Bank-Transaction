@@ -7,12 +7,12 @@ import HigherFunc from "../Middleware/HigherFunction.middleware.js";
 
 const Transaction = HigherFunc(async (req, res) => {
 
-    const { to, amount, idempotency } = req.body;
+    const { from, to, amount, idempotency } = req.body;
 
     const userId = req.user?._id;
 
     // Basic validation
-    if (!userId || !to || amount === undefined || amount === null || !idempotency) {
+    if (!userId || !from || !to || amount === undefined || amount === null || !idempotency) {
         throw new ApiError(400, "All transaction fields are required");
     }
 
@@ -20,26 +20,11 @@ const Transaction = HigherFunc(async (req, res) => {
         throw new ApiError(400, "Invalid transaction amount");
     }
 
-    // Check idempotency
-    const existingTransaction = await TransactionModel.findOne({
-        idempotency
-    });
-
-    if (existingTransaction) {
-        if (existingTransaction.status === "Complete") {
-            return res.status(200).json({
-                message: "Payment Already Completed"
-            });
-        }
-
-        return res.status(409).json({
-            message: "Transaction Already Exists",
-            status: existingTransaction.status
-        });
-    }
-
     // Find accounts
-    const Sender = await AccountModel.findOne({ holder: userId });
+    const Sender = await AccountModel.findOne({
+        accountNumber: from,
+        holder: userId
+    });
 
     const Receiver = await AccountModel.findOne({
         accountNumber: to
@@ -51,6 +36,23 @@ const Transaction = HigherFunc(async (req, res) => {
 
     if (Sender.accountNumber === Receiver.accountNumber) {
         throw new ApiError(400, "Cannot transfer to the same account");
+    }
+
+    // Check idempotency
+    const existingTransaction = await TransactionModel.findOne({
+        idempotency
+    });
+    if (existingTransaction) {
+        if (existingTransaction.status === "Complete") {
+            return res.status(200).json({
+                message: "Payment Already Completed"
+            });
+        }
+
+        return res.status(409).json({
+            message: "Transaction Already Exists",
+            status: existingTransaction.status
+        });
     }
 
     // Check account status

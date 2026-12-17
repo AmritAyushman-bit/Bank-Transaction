@@ -88,17 +88,17 @@ if (!checkpassword) {
     throw new ApiError(400, "Incorrect Password");
 }
 
-   const { AccessToken: Accesst, RefreshToken: Refresht } = await AccessAndRefreshToken(User._id);
+   const { AccessToken, RefreshToken } = await AccessAndRefreshToken(User._id);
 const option={
     httpOnly:true,
     secure:process.env.NODE_ENV === "production"
 }
  return res.status(201)
-.cookie("Access",Accesst,option)
-.cookie("Refresh",Refresht,option)
+.cookie("Access",AccessToken,option)
+.cookie("Refresh",RefreshToken,option)
 .json({
     message:"Logedin successfully",
-    data:{Accesst,Refresht}
+    data:{AccessToken,RefreshToken}
 })
 
 })
